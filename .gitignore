@@ -1,0 +1,7 @@
+node_modules/
+results/
+test-results/
+playwright-report/
+font-cache/
+# The checkout of the SAWP application under test
+/code

@@ -1,0 +1,14 @@
+{
+  "name": "sawp-system-tests",
+  "private": true,
+  "description": "Playwright system tests derived from the SSAWP Jira test cases (TC_*)",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.55.1",
+    "@types/node": "^24.0.0"
+  }
+}
