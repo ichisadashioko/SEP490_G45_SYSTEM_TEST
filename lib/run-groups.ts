@@ -28,6 +28,8 @@ const PARALLEL_SPECS = [
   '34_age_warning',
   '35_student_update_import',
   '37_class_assignment_search',
+  '53_input_search_and_filters',
+  '54_input_addresses',
 ];
 
 export const PARALLEL_SPEC_FILES: string[] = [];

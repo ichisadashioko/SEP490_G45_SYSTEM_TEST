@@ -55,9 +55,7 @@ test('MODAL_01 a page form asks before throwing away typed input [SSAWP-589]', a
 test('MODAL_02 a popup does not close on a click outside it and asks before discarding input [SSAWP-589]', async ({ page }) => {
   await login(page, 'office1');
   await page.goto('/classes');
-  const openButton = page.getByRole('button', { name: /Năm học mới/ });
-  test.skip(await openButton.count() === 0, 'The account cannot create a school year here');
-  await openButton.first().click();
+  await page.getByRole('button', { name: /Năm học mới/ }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Khởi tạo Năm học mới' });
   await expect(dialog).toBeVisible();
 

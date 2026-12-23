@@ -9,12 +9,25 @@ const GROUP = process.env.SAWP_GROUP ?? '';
 // Each group keeps its own report and failure files; otherwise the second group would erase those of the first
 const GROUP_SUFFIX = GROUP === '' ? '' : `-${GROUP}`;
 
+// SAWP_EXCEL_CASES=1: run the automated cases of the System Test workbook (IN_PUBLIC_EXCEL/*.spec.ts) instead of the
+// specs, one at a time. They change a lot of data: use scripts/run-excel-cases.sh, which runs them on a database copy.
+const EXCEL_CASES = process.env.SAWP_EXCEL_CASES === '1';
+// Matches no file: the parallel group of run-fast.sh has nothing to do while running the workbook's cases
+const NO_FILES = '**/*';
+
+function testDirOf(): string {
+  if (EXCEL_CASES) return './IN_PUBLIC_EXCEL';
+  return './specs';
+}
+
 function testMatchOf(): string | string[] {
-  if (GROUP === 'parallel') return PARALLEL_SPEC_FILES;
+  if (GROUP === 'parallel' && !EXCEL_CASES) return PARALLEL_SPEC_FILES;
   return '**/*.spec.ts';
 }
 
 function testIgnoreOf(): string | string[] {
+  if (EXCEL_CASES && GROUP === 'parallel') return NO_FILES;
+  if (EXCEL_CASES) return [];
   if (GROUP === 'sequential') return PARALLEL_SPEC_FILES;
   return [];
 }
@@ -23,7 +36,7 @@ const DEFAULT_WORKERS = 2;
 const PARALLEL_WORKERS = Number(process.env.SAWP_WORKERS ?? DEFAULT_WORKERS);
 
 export default defineConfig({
-  testDir: './specs',
+  testDir: testDirOf(),
   testMatch: testMatchOf(),
   testIgnore: testIgnoreOf(),
   // Time budgets: the app and the database answer in well under a second, so a test that needs more than these
@@ -31,7 +44,7 @@ export default defineConfig({
   // takes about 11 s. Raise a single test with test.setTimeout(...), or all of them with SAWP_TEST_TIMEOUT_MS.
   timeout: Number(process.env.SAWP_TEST_TIMEOUT_MS ?? 25_000), // one test, set-up included
   expect: { timeout: 5_000 },                                  // one assertion (auto-retried until then)
-  globalTimeout: Number(process.env.SAWP_RUN_TIMEOUT_MS ?? 10 * 60_000), // whole run (about 100 tests)
+  globalTimeout: Number(process.env.SAWP_RUN_TIMEOUT_MS ?? 120 * 60_000), // whole run (more than 500 tests)
   fullyParallel: false,
   // Tests share one database and change it: one at a time, except the group of specs that keep to their own data
   workers: GROUP === 'parallel' ? PARALLEL_WORKERS : 1,

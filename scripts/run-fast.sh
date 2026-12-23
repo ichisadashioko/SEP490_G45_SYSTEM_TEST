@@ -39,7 +39,7 @@ for _ in $(seq 1 30); do curl -fs --noproxy '*' -o /dev/null "http://localhost:$
 
 export SAWP_FAST=1
 export SAWP_WEB="http://localhost:$PORT"
-export SAWP_RUN_TIMEOUT_MS="${SAWP_RUN_TIMEOUT_MS:-1800000}"   # 30 minutes per group
+export SAWP_RUN_TIMEOUT_MS="${SAWP_RUN_TIMEOUT_MS:-7200000}"   # two hours per group
 
 # Work and total time of all processors of this computer since it started, as "<work> <total>"
 own_load() {

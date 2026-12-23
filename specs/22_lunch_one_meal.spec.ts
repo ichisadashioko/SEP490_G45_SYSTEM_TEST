@@ -39,7 +39,14 @@ test('OVR14_01 [SSAWP-589] the Parent registers lunch days with no meal-type cho
 
   // An open day that is not registered yet carries "+ Đăng ký".
   const openDay = page.getByText('+ Đăng ký', { exact: true }).first();
-  test.skip(!(await openDay.isVisible().catch(() => false)), 'no open, unregistered day in the shown month');
+  // The calendar loads after the page, so give it time before saying that there is no such day
+  let hasOpenDay = true;
+  try {
+    await openDay.waitFor({ state: 'visible', timeout: 5_000 });
+  } catch {
+    hasOpenDay = false;
+  }
+  test.skip(!hasOpenDay, 'no open, unregistered day in the shown month');
   await openDay.click();
   await page.getByRole('button', { name: /Đăng ký ngay \(1 ngày\)/ }).click();
 
